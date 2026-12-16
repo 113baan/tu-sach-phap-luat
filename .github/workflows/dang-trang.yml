@@ -1,0 +1,39 @@
+# Đăng thư mục site/ (đã dựng sẵn trên máy bằng 4-XUAT-BAN.bat) lên GitHub Pages.
+# Không dựng lại trang trên GitHub. Chỉ chạy khi có bản mới trên nhánh main, hoặc bấm tay trong tab Actions.
+name: Dang trang len GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - ".github/workflows/dang-trang.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  dang:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.dang.outputs.page_url }}
+    steps:
+      - name: Lay ma nguon
+        uses: actions/checkout@v5
+      - name: Chuan bi GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Dong goi thu muc site
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - name: Dang trang
+        id: dang
+        uses: actions/deploy-pages@v5
